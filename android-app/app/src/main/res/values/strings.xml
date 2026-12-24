@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Disaster Alert Monitor</string>
+    <string name="app_subtitle">Local Sensor Early Warning &amp; Emergency Alarm</string>
+
+    <!-- Main screen -->
+    <string name="section_server">Server Connection</string>
+    <string name="server_url_hint">http://192.168.1.100:5000</string>
+    <string name="server_url_label">Flask backend URL</string>
+    <string name="btn_save_url">Save URL</string>
+    <string name="msg_url_saved">Server URL saved</string>
+    <string name="msg_url_invalid">Enter a valid http:// or https:// URL</string>
+
+    <string name="section_threshold">Minimum Alert Severity</string>
+    <string name="threshold_warning">Warning (Level 2+)</string>
+    <string name="threshold_critical">Critical Only (Level 3)</string>
+
+    <string name="btn_start_monitoring">Start Monitoring</string>
+    <string name="btn_stop_monitoring">Stop Monitoring</string>
+
+    <string name="section_live_status">Live Status</string>
+    <string name="status_idle">Monitoring Stopped</string>
+    <string name="status_disconnected">Waiting for connection</string>
+    <string name="label_water">Water</string>
+    <string name="label_gas">Gas</string>
+    <string name="label_earthquake">Earthquake</string>
+    <string name="label_last_update">Updated</string>
+
+    <string name="section_permissions">Permission Readiness</string>
+    <string name="permissions_note">Grant all permissions below so critical alerts bypass Silent/DND and wake the locked screen.</string>
+    <string name="perm_notifications">Post Notifications</string>
+    <string name="perm_dnd">Do Not Disturb Access</string>
+    <string name="perm_full_screen">Full-Screen Intent</string>
+    <string name="perm_battery">Battery Optimization Exemption</string>
+    <string name="perm_status_granted">Ready</string>
+    <string name="perm_status_needed">Required</string>
+    <string name="perm_action_grant">Enable</string>
+
+    <string name="section_diagnostics">Alarm &amp; Wake Screen Test</string>
+    <string name="diagnostics_note">Verify that the alarm sounds on Silent/Vibrate and wakes the screen over the lockscreen.</string>
+    <string name="btn_test_now">Test Now</string>
+    <string name="btn_test_delayed">Test in 5s (Lock Screen)</string>
+    <string name="msg_test_countdown">Lock your screen now. Test alert triggers in 5 seconds.</string>
+
+    <!-- Emergency alert screen -->
+    <string name="alert_test_badge">TEST ALERT</string>
+    <string name="alert_severity_critical">CRITICAL EMERGENCY</string>
+    <string name="alert_severity_warning">WARNING ALERT</string>
+    <string name="alert_guidance_heading">Recommended Safety Actions</string>
+    <string name="alert_readings_heading">Sensor Snapshot</string>
+    <string name="btn_acknowledge">ACKNOWLEDGE &amp; SILENCE ALARM</string>
+</resources>
