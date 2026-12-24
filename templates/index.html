@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Monitoring & Early Warning System</title>
+    <!-- Google Fonts: Source Serif 4 (Headings), Work Sans (Text), Libre Baskerville (Accents/Subtitles) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=Work+Sans:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="header-titles">
+                <h1 class="site-title">Disaster Monitoring & Severity Assessment System</h1>
+                <p class="site-subtitle">Multi-hazard telemetry for seismic activity, flood inundation, and atmospheric gas</p>
+            </div>
+            <div class="header-meta">
+                <div class="status-indicator">
+                    <span class="indicator-dot" id="connection-dot"></span>
+                    <span id="connection-status-text">Connecting...</span>
+                </div>
+                <div class="header-controls">
+                    <button type="button" id="btn-toggle-sound" class="btn-secondary btn-small">Alarm Audio: On</button>
+                    <time id="clock-display" class="clock">--:--:--</time>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <!-- Master Threat Advisory Banner -->
+        <section class="advisory-panel" id="master-banner">
+            <div class="advisory-header">
+                <span class="advisory-caption">Current Threat Assessment</span>
+                <h2 class="advisory-status" id="banner-status">System Initializing...</h2>
+            </div>
+            <div class="advisory-body">
+                <div class="advisory-meta">
+                    <strong>Active Hazard:</strong>
+                    <span id="active-hazard-value">None</span>
+                </div>
+                <div class="advisory-guidance" id="sop-quick-list">
+                    <!-- Guidance text items populated by dashboard.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Sensor Metrics Grid -->
+        <section class="section-block">
+            <div class="section-header">
+                <h2 class="section-title">Telemetry & Environmental Sensors</h2>
+                <span class="section-note">Sampling frequency: 2 Hz via Arduino Uno serial bus</span>
+            </div>
+
+            <div class="metrics-grid">
+                <!-- Seismic Monitor -->
+                <article class="metric-card" id="card-earthquake">
+                    <div class="card-top">
+                        <h3 class="card-heading">Seismic Activity</h3>
+                        <span class="status-tag" id="pill-earthquake">Stable</span>
+                    </div>
+                    <p class="sensor-device">MPU-6050 Accelerometer & Gyroscope (I2C 0x68)</p>
+
+                    <div class="metric-readout-row">
+                        <div class="metric-number-group">
+                            <span class="metric-large" id="val-eq-mag">0.0</span>
+                            <span class="metric-label">Dynamic Acceleration Magnitude</span>
+                        </div>
+                        <div class="metric-number-group align-right">
+                            <span class="metric-medium" id="val-gyro-mag">0.0</span>
+                            <span class="metric-label">Rotational Velocity</span>
+                        </div>
+                    </div>
+
+                    <table class="axis-table">
+                        <thead>
+                            <tr>
+                                <th>Axis</th>
+                                <th>Raw Component</th>
+                                <th>Baseline Offset</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>X</td>
+                                <td id="val-ax">0</td>
+                                <td>Calibrated</td>
+                            </tr>
+                            <tr>
+                                <td>Y</td>
+                                <td id="val-ay">0</td>
+                                <td>Calibrated</td>
+                            </tr>
+                            <tr>
+                                <td>Z</td>
+                                <td id="val-az">0</td>
+                                <td>Gravity Reference (1g)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <footer class="card-footer" id="eq-substatus">
+                        Device operational. No abnormal vibration detected.
+                    </footer>
+                </article>
+
+                <!-- Flood Monitor -->
+                <article class="metric-card" id="card-flood">
+                    <div class="card-top">
+                        <h3 class="card-heading">Water & Flood Level</h3>
+                        <span class="status-tag" id="pill-flood">Normal</span>
+                    </div>
+                    <p class="sensor-device">Conductive Inundation Probe (Analog Pin A0)</p>
+
+                    <div class="metric-readout-row">
+                        <div class="metric-number-group">
+                            <span class="metric-large" id="val-water-raw">0</span>
+                            <span class="metric-label">Raw ADC Value (0 – 1023)</span>
+                        </div>
+                        <div class="metric-number-group align-right">
+                            <span class="metric-medium" id="val-water-pct">0%</span>
+                            <span class="metric-label">Probe Submersion</span>
+                        </div>
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-fill" id="water-bar-fill" style="width: 0%;"></div>
+                    </div>
+
+                    <div class="threshold-reference">
+                        <span>Dry (&lt; 120)</span>
+                        <span>Moisture (120–300)</span>
+                        <span>Rising (300–550)</span>
+                        <span>Critical (&gt; 550)</span>
+                    </div>
+
+                    <footer class="card-footer" id="flood-substatus">
+                        A0 Channel reading nominal.
+                    </footer>
+                </article>
+
+                <!-- Fire & Gas Monitor -->
+                <article class="metric-card" id="card-fire">
+                    <div class="card-top">
+                        <h3 class="card-heading">Atmospheric Gas & Smoke</h3>
+                        <span class="status-tag" id="pill-fire">Normal</span>
+                    </div>
+                    <p class="sensor-device">MQ-2 Combustible Gas & Smoke Sensor (Analog Pin A1)</p>
+
+                    <div class="metric-readout-row">
+                        <div class="metric-number-group">
+                            <span class="metric-large" id="val-gas-raw">0</span>
+                            <span class="metric-label">Raw ADC Value (0 – 1023)</span>
+                        </div>
+                        <div class="metric-number-group align-right">
+                            <span class="metric-medium" id="val-gas-pct">0%</span>
+                            <span class="metric-label">Concentration Index</span>
+                        </div>
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-fill progress-fill-gas" id="gas-bar-fill" style="width: 0%;"></div>
+                    </div>
+
+                    <div class="threshold-reference">
+                        <span>Clean (&lt; 220)</span>
+                        <span>Elevated (220–400)</span>
+                        <span>Warning (400–650)</span>
+                        <span>Hazard (&gt; 650)</span>
+                    </div>
+
+                    <footer class="card-footer" id="gas-substatus">
+                        A1 Channel reading nominal.
+                    </footer>
+                </article>
+            </div>
+        </section>
+
+        <!-- Continuous Telemetry Chart -->
+        <section class="section-block">
+            <div class="section-header">
+                <h2 class="section-title">Telemetry Time Series</h2>
+                <div class="chart-keys">
+                    <span class="key-item"><span class="key-swatch key-swatch-eq"></span> Seismic Vibration</span>
+                    <span class="key-item"><span class="key-swatch key-swatch-water"></span> Water Level</span>
+                    <span class="key-item"><span class="key-swatch key-swatch-gas"></span> Gas / Smoke</span>
+                </div>
+            </div>
+            <div class="chart-panel">
+                <canvas id="telemetryCanvas" width="1000" height="200"></canvas>
+            </div>
+        </section>
+
+        <!-- Control & Data Logs Grid -->
+        <div class="split-section">
+            <!-- Hardware Connection & Diagnostics -->
+            <section class="panel-box">
+                <h2 class="panel-title">Hardware Interface & Verification</h2>
+                <p class="panel-description">Configure the physical serial link to the Arduino Uno or execute scenario test cases.</p>
+
+                <div class="form-group">
+                    <label for="select-com-ports" class="form-label">Serial COM Port:</label>
+                    <div class="input-inline">
+                        <select id="select-com-ports" class="form-select">
+                            <option value="">Scanning ports...</option>
+                        </select>
+                        <button type="button" id="btn-refresh-ports" class="btn-secondary" title="Rescan Ports">Rescan</button>
+                        <button type="button" id="btn-connect-port" class="btn-primary">Connect</button>
+                        <button type="button" id="btn-disconnect-port" class="btn-secondary">Disconnect</button>
+                    </div>
+                    <p class="form-help" id="port-status-msg">Default configuration: 115200 baud, 8-N-1.</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Demonstration & Test Cases:</label>
+                    <div class="test-buttons">
+                        <button type="button" class="btn-test btn-sim" data-scenario="normal">Baseline Normal</button>
+                        <button type="button" class="btn-test btn-sim" data-scenario="earthquake">Seismic Vibration</button>
+                        <button type="button" class="btn-test btn-sim" data-scenario="flood">Water Inundation</button>
+                        <button type="button" class="btn-test btn-sim" data-scenario="fire_gas">Gas Leak / Fire</button>
+                        <button type="button" class="btn-test btn-sim" data-scenario="multi_hazard">Compound Crisis</button>
+                    </div>
+                    <p class="form-help">Injects controlled sensor streams to demonstrate automated classification rules and SOP response.</p>
+                </div>
+            </section>
+
+            <!-- Incident Log -->
+            <section class="panel-box">
+                <div class="panel-header-inline">
+                    <h2 class="panel-title">Incident Event Log</h2>
+                    <button type="button" id="btn-clear-alerts" class="btn-secondary btn-small">Clear Log</button>
+                </div>
+                <p class="panel-description">Chronological record of parameter threshold breaches and severity status changes.</p>
+
+                <div class="table-container">
+                    <table class="log-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Classification</th>
+                                <th>Trigger Hazard</th>
+                                <th>Telemetry Summary</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alert-table-body">
+                            <tr>
+                                <td colspan="4" class="empty-row">No incidents logged. System operating within baseline thresholds.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <footer class="site-footer">
+            <p>Disaster Management & Severity Assessment System &bull; Class 11 Science Project &bull; Arduino Uno with MPU-6050, Water Level, and MQ-2 Sensors &bull; Python Flask Backend</p>
+        </footer>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
