@@ -95,3 +95,10 @@ Navigate to:
 ```
 http://127.0.0.1:5000
 ```
+
+## License & Usage
+
+Copyright © 2026 Vandan Paghadar. All Rights Reserved.
+
+This repository is made public strictly for portfolio and showcase purposes. No permission is granted to copy, modify, distribute, or use this code—in whole or in part—for any commercial or non-commercial purpose without explicit written permission from the author.
+
