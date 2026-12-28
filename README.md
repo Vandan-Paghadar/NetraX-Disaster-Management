@@ -95,6 +95,12 @@ Navigate to:
 ```
 http://127.0.0.1:5000
 ```
+### 5. Alerts on Mobile
+Open the App.apk on a mobile device and enter the address as per your computer:
+```
+http://127.0.0.1:5000
+```
+
 
 ## License & Usage
 
